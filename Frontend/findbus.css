@@ -892,3 +892,52 @@ button {
         font-size: 11px;
     }
 }
+
+/* Connected Journey Details */
+
+.journey-details {
+    margin-top: 20px;
+    padding: 15px;
+    background: #f7faf9;
+    border-radius: 12px;
+}
+
+.journey-details h4 {
+    margin-bottom: 15px;
+}
+
+.journey-leg {
+    padding: 15px;
+    margin-bottom: 12px;
+    background: white;
+    border: 1px solid #e2e8e5;
+    border-radius: 10px;
+}
+
+.journey-leg h4 {
+    margin-bottom: 8px;
+}
+
+.journey-leg p {
+    margin-bottom: 12px;
+}
+
+.transfer-notice {
+    margin-top: 15px;
+    padding: 10px;
+    color: #946200;
+    background: #fff4d6;
+    border-radius: 8px;
+    font-weight: 600;
+}
+
+.journey-summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    margin-top: 15px;
+}
+
+.journey-summary p {
+    margin: 0;
+}
