@@ -165,8 +165,8 @@ if (busSearchForm) {
         searchMessage.textContent = "Searching direct and connected bus routes...";
 
         try {
-            const buses = await loadBusData();
-            const matchingJourneys = findMatchingBuses(buses, from, to);
+            const matchingJourneys =
+                await window.busApi.searchRoutes(from, to);
 
             searchMessage.textContent = "";
             searchMessage.style.color = "";
@@ -364,9 +364,16 @@ function displayResults(journeys, from, to) {
         busCard.className = "bus-card";
 
         const legsHTML = journey.legs.map(function (leg, index) {
-            const transferHTML = index < journey.legs.length - 1
-                ? `<div class="transfer-notice">🔄 Change bus at ${escapeHTML(leg.toStop)}</div>`
-                : "";
+            const nextLeg = journey.legs[index + 1];
+
+            const isActualBusChange =
+                   nextLeg && leg.busName !== nextLeg.busName;
+
+            const transferHTML = isActualBusChange
+                  ? `<div class="transfer-notice">
+                        🔄 Change bus at ${escapeHTML(leg.toStop)}
+                       </div>`
+                   : "";
 
             const stopsHTML = leg.stops.map(function (stop, stopIndex) {
                 return `<span>${escapeHTML(stop)}</span>${stopIndex < leg.stops.length - 1 ? '<span aria-hidden="true"> → </span>' : ""}`;

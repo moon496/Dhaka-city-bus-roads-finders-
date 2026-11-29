@@ -6,6 +6,7 @@ const cors = require("cors");
 
 const pool = require("./config/db");
 const busRoutes = require("./routes/busRoutes");
+const reportRoutes = require("./routes/reportRoutes");
 
 const app = express();
 const PORT = process.env.PORT || 8000;
@@ -115,6 +116,7 @@ app.get("/api/buses", async (req, res) => {
 
 // Bus Routes: Search and Stops
 app.use("/api", busRoutes);
+app.use("/api", reportRoutes);
 
 // 404 Handler
 app.use((req, res) => {

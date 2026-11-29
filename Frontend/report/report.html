@@ -1,0 +1,127 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Report an Issue | Dhaka Bus Route</title>
+
+    <link rel="stylesheet" href="report.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+<header class="navbar">
+    <a href="../home.html" class="logo">
+        🚌 Dhaka <span>Bus Route</span>
+    </a>
+
+    <nav>
+        <a href="../home.html">Home</a>
+        <a href="../findbus.html">Find Bus</a>
+        <a href="../busroutes.html">Bus Routes</a>
+        <a href="report.html" class="active">Report an Issue</a>
+    </nav>
+</header>
+
+<main class="report-container">
+
+    <section class="report-heading">
+        <span class="tag">HELP US IMPROVE</span>
+
+        <h1>Report an Issue</h1>
+
+        <p>
+            Found incorrect bus information or a missing bus stop?
+            Let us know so we can improve our Dhaka bus route information.
+        </p>
+    </section>
+
+    <section class="report-card">
+
+        <h2>Submit Your Report</h2>
+
+        <p class="form-intro">
+            Please provide details about the problem you found.
+        </p>
+
+        <form id="reportForm">
+
+            <label for="reportType">Report Type *</label>
+
+            <select id="reportType" required>
+                <option value="">Select an issue type</option>
+                <option value="Wrong bus stop order">Wrong bus stop order</option>
+                <option value="Missing bus stop">Missing bus stop</option>
+                <option value="Missing bus service">Missing bus service</option>
+                <option value="Changed or discontinued service">Changed or discontinued service</option>
+                <option value="Other">Other</option>
+            </select>
+
+            <label for="relatedItem">
+                Related Bus / Stop Name (Optional)
+            </label>
+
+            <input
+                type="text"
+                id="relatedItem"
+                maxlength="200"
+                placeholder="Example: Mirpur 10 or Raida Bus"
+            >
+
+            <label for="description">Describe the Problem *</label>
+
+            <textarea
+                id="description"
+                minlength="10"
+                maxlength="1000"
+                rows="6"
+                placeholder="Explain what information is incorrect..."
+                required
+            ></textarea>
+
+            <div class="character-count">
+                <span id="charCount">0</span>/1000 characters (minimum 10)
+            </div>
+
+            <label for="contactEmail">
+                Email Address (Optional)
+            </label>
+
+            <input
+                type="email"
+                id="contactEmail"
+                maxlength="254"
+                placeholder="example@email.com"
+            >
+
+            <p class="privacy-note">
+                Your report will be reviewed by our team.
+                Submitting a report will not automatically change public bus information.
+            </p>
+
+            <button type="submit" id="submitButton">
+                Submit Report →
+            </button>
+
+            <p id="reportMessage" role="status" aria-live="polite"></p>
+
+        </form>
+
+    </section>
+
+</main>
+
+<footer>
+    © <span id="currentYear"></span> Dhaka Bus Route. All rights reserved.
+</footer>
+
+<script src="report.js"></script>
+
+</body>
+</html>
