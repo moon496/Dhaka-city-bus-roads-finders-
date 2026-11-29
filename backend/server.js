@@ -1,145 +1,141 @@
 
-const http = require("http");
-const fs = require("fs");
-const path = require("path");
+require("dotenv").config();
 
-const {
-  buildGraph,
-  findShortestPath
-} = require("./services/routeFinder");
+const express = require("express");
+const cors = require("cors");
 
+const pool = require("./config/db");
+const busRoutes = require("./routes/busRoutes");
+
+const app = express();
 const PORT = process.env.PORT || 8000;
 
-const dataPath = path.join(
-  __dirname,
-  "data",
-  "dhaka_bus_routes.json"
-);
+// Middleware
+app.use(cors());
+app.use(express.json());
 
-const busData = JSON.parse(
-  fs.readFileSync(dataPath, "utf8")
-);
-
-const server = http.createServer(async (req, res) => {
-  res.setHeader("Access-Control-Allow-Origin", "*");
-  res.setHeader(
-    "Access-Control-Allow-Methods",
-    "GET, POST, OPTIONS"
-  );
-  res.setHeader(
-    "Access-Control-Allow-Headers",
-    "Content-Type"
-  );
-  res.setHeader("Content-Type", "application/json");
-
-  if (req.method === "OPTIONS") {
-    res.writeHead(204);
-    return res.end();
-  }
-
-  const parsedUrl = new URL(
-    req.url,
-    `http://${req.headers.host}`
-  );
-
-  const pathname = parsedUrl.pathname;
-
-  // Home API
-  if (pathname === "/" && req.method === "GET") {
-    res.writeHead(200);
-
-    return res.end(
-      JSON.stringify({
-        success: true,
-        message: "Dhaka Bus Finder backend is running",
-        endpoints: [
-          "/api/health",
-          "/api/buses",
-          "/api/search"
-        ]
-      })
-    );
-  }
-
-  // Health Check
-  if (pathname === "/api/health" && req.method === "GET") {
-    res.writeHead(200);
-
-    return res.end(
-      JSON.stringify({
-        success: true,
-        message: "Backend is running!"
-      })
-    );
-  }
-
-  // Get All Buses
-  if (pathname === "/api/buses" && req.method === "GET") {
-    res.writeHead(200);
-
-    return res.end(
-      JSON.stringify({
-        success: true,
-        total: busData.buses.length,
-        buses: busData.buses
-      })
-    );
-  }
-
-  // Search Bus Route
-  if (pathname === "/api/search" && req.method === "GET") {
-    const start = parsedUrl.searchParams.get("start");
-    const end = parsedUrl.searchParams.get("end");
-
-    if (!start || !end) {
-      res.writeHead(400);
-
-      return res.end(
-        JSON.stringify({
-          error: "Please provide both start and end stops."
-        })
-      );
-    }
-
-    try {
-      // Use routeFinder.js implementation
-      const graph = await buildGraph();
-
-      const result = findShortestPath(
-        graph,
-        start,
-        end
-      );
-
-      res.writeHead(200);
-
-      return res.end(JSON.stringify(result));
-
-    } catch (error) {
-      console.error("Route search error:", error);
-
-      res.writeHead(500);
-
-      return res.end(
-        JSON.stringify({
-          error: "Internal Server Error"
-        })
-      );
-    }
-  }
-
-  // Unknown API
-  res.writeHead(404);
-
-  res.end(
-    JSON.stringify({
-      success: false,
-      message: "API route not found"
-    })
-  );
+// Home API
+app.get("/", (req, res) => {
+  res.json({
+    success: true,
+    message: "Dhaka Bus Finder backend is running",
+    endpoints: [
+      "/api/health",
+      "/api/buses",
+      "/api/stops",
+      "/api/search?start=Postagola&end=Dia%20Bari"
+    ]
+  });
 });
 
-server.listen(PORT, "0.0.0.0", () => {
+// Health Check
+app.get("/api/health", (req, res) => {
+  res.json({
+    success: true,
+    message: "Backend is running!"
+  });
+});
+
+// Get All Buses from PostgreSQL
+app.get("/api/buses", async (req, res) => {
+  try {
+    const query = `
+      SELECT
+        b.bus_id,
+        b.bus_name,
+        b.source_name,
+        r.id AS route_id,
+        r.route_name,
+        s.name_en AS stop_name,
+        rs.stop_order
+      FROM buses b
+      LEFT JOIN routes r
+        ON b.bus_id = r.bus_id
+      LEFT JOIN route_stops rs
+        ON r.id = rs.route_id
+      LEFT JOIN stops s
+        ON rs.stop_id = s.id
+      ORDER BY b.bus_id, r.id, rs.stop_order;
+    `;
+
+    const result = await pool.query(query);
+
+    const busesMap = new Map();
+
+    for (const row of result.rows) {
+      if (!busesMap.has(row.bus_id)) {
+        busesMap.set(row.bus_id, {
+          bus_id: row.bus_id,
+          bus_name: row.bus_name,
+          source_name: row.source_name,
+          routes: []
+        });
+      }
+
+      const bus = busesMap.get(row.bus_id);
+
+      if (row.route_id) {
+        let route = bus.routes.find(
+          item => item.route_id === row.route_id
+        );
+
+        if (!route) {
+          route = {
+            route_id: row.route_id,
+            route_name: row.route_name,
+            stop_names: []
+          };
+
+          bus.routes.push(route);
+        }
+
+        if (row.stop_name) {
+          route.stop_names.push(row.stop_name);
+        }
+      }
+    }
+
+    const buses = Array.from(busesMap.values());
+
+    res.json({
+      success: true,
+      total: buses.length,
+      buses
+    });
+
+  } catch (error) {
+    console.error("Get buses error:", error);
+
+    res.status(500).json({
+      success: false,
+      message: "Failed to retrieve buses from database."
+    });
+  }
+});
+
+// Bus Routes: Search and Stops
+app.use("/api", busRoutes);
+
+// 404 Handler
+app.use((req, res) => {
+  res.status(404).json({
+    success: false,
+    message: "API route not found"
+  });
+});
+
+// Global Error Handler
+app.use((err, req, res, next) => {
+  console.error("Server error:", err);
+
+  res.status(500).json({
+    success: false,
+    message: "Internal Server Error"
+  });
+});
+
+// Start Server
+app.listen(PORT, "0.0.0.0", () => {
   console.log(`Backend running on port ${PORT}`);
-  console.log(`Total buses loaded: ${busData.buses.length}`);
+  console.log(`API URL: http://localhost:${PORT}/api`);
 });
