@@ -7,10 +7,12 @@
     <title>Bus Routes | Dhaka Bus Route</title>
     <link rel="stylesheet" href="busroutes.css">
 </head>
+
 <body>
 
     <header class="navbar">
         <div class="nav-container">
+
             <a href="home.html" class="logo">
                 <span class="logo-icon">🚌</span>
                 <span>Dhaka Bus Route</span>
@@ -26,10 +28,23 @@
                 <a href="busroutes.html" class="active">Bus Routes</a>
                 <a href="nearby-stops.html">Nearby Stops</a>
                 <a href="view-maps.html">View Map</a>
+            </nav>
+
+        </div>
+    </header>
+
+
+    <main>
+
+        <section class="routes-section">
+
+            <p>
                 Routes are based on the supplied dataset and are not confirmed as currently operating.
             </p>
 
-            <p id="routeLoadStatus" role="status" aria-live="polite">Loading routes…</p>
+            <p id="routeLoadStatus" role="status" aria-live="polite">
+                Loading routes…
+            </p>
 
             <div class="routes-grid" id="routesContainer">
                 <!-- Bus route cards will be added by JavaScript -->
@@ -40,13 +55,19 @@
                 <h3>No routes found</h3>
                 <p>Try searching with another bus name or stop.</p>
             </div>
+
         </section>
 
+
         <section class="help-section">
+
             <div class="help-content">
+
                 <div>
                     <span class="small-label">NEED A ROUTE?</span>
+
                     <h2>Find the right bus for your journey</h2>
+
                     <p>
                         Enter your starting point and destination to find
                         buses that can help you reach your destination.
@@ -56,40 +77,62 @@
                 <a href="findbus.html" class="help-button">
                     Find a Bus <span>→</span>
                 </a>
+
             </div>
+
         </section>
+
     </main>
 
+
     <footer class="footer">
+
         <div class="footer-container">
+
             <div class="footer-brand">
+
                 <a href="home.html" class="logo">
                     <span class="logo-icon">🚌</span>
                     <span>Dhaka Bus Route</span>
                 </a>
+
                 <p>
                     Making public transportation information
                     easier to explore.
                 </p>
+
             </div>
 
+
             <div class="footer-links">
+
                 <h3>Quick Links</h3>
+
                 <a href="home.html">Home</a>
                 <a href="findbus.html">Find Bus</a>
                 <a href="busroutes.html">Bus Routes</a>
                 <a href="nearby-stops.html">Nearby Stops</a>
                 <a href="view-maps.html">View Map</a>
                 <a href="about.html">About Us</a>
+
             </div>
+
         </div>
 
+
         <div class="footer-bottom">
-            <p>© <span id="currentYear"></span> Dhaka Bus Route. All rights reserved.</p>
+
+            <p>
+                © <span id="currentYear"></span> Dhaka Bus Route. All rights reserved.
+            </p>
+
         </div>
+
     </footer>
+
 
     <script src="api.js"></script>
     <script src="busroutes.js"></script>
+
 </body>
 </html>
