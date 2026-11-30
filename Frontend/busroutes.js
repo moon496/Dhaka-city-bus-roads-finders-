@@ -3,14 +3,12 @@ const busRoutes = [
     {
         name: "Demo Bus A",
         route: "Mirpur - Motijheel",
-        stops: [
-            "Mirpur 10",
+        stops: [ "Mirpur 10",
             "Kazipara",
             "Agargaon",
             "Farmgate",
             "Shahbagh",
-            "Motijheel"
-        ]
+            "Motijheel" ]
     },
     {
         name: "Demo Bus B",
@@ -50,25 +48,12 @@ const busRoutes = [
     {
         name: "Demo Bus E",
         route: "Farmgate - Gulistan",
-        stops: [
-            "Farmgate",
-            "Karwan Bazar",
-            "Shahbagh",
-            "Gulistan"
-        ]
+        stops: [   "Farmgate",  "Karwan Bazar", "Shahbagh","Gulistan" ]
     },
     {
         name: "Demo Bus F",
         route: "Dhanmondi - Uttara",
-        stops: [
-            "Dhanmondi",
-            "Science Lab",
-            "Farmgate",
-            "Mohakhali",
-            "Banani",
-            "Airport",
-            "Uttara"
-        ]
+        stops: [ "Dhanmondi", "Science Lab", "Farmgate", "Mohakhali","Banani","Airport", "Uttara"]
     }
 ];
 

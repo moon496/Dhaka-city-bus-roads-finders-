@@ -38,38 +38,19 @@ const busData = [
     {
         name: "Demo Bus B",
         route: "Uttara - Shahbagh",
-        stops: [
-            "Uttara",
-            "Airport",
-            "Banani",
-            "Mohakhali",
-            "Farmgate",
-            "Shahbagh"
-        ]
+        stops: ["Uttara", "Airport", "Banani", "Mohakhali","Farmgate", "Shahbagh" ]
     },
 
     {
         name: "Demo Bus C",
         route: "Mohammadpur - Motijheel",
-        stops: [
-            "Mohammadpur",
-            "Dhanmondi",
-            "Science Lab",
-            "Shahbagh",
-            "Gulistan",
-            "Motijheel"
-        ]
+        stops: [ "Mohammadpur","Dhanmondi", "Science Lab","Shahbagh","Gulistan","Motijheel" ]
     },
 
     {
         name: "Demo Bus D",
         route: "Mirpur - Shahbagh",
-        stops: [
-            "Mirpur 10",
-            "Kazipara",
-            "Agargaon",
-            "Farmgate",
-            "Shahbagh"
+        stops: [ "Mirpur 10","Kazipara", "Agargaon","Farmgate", "Shahbagh"
         ]
     }
 ];
@@ -114,13 +95,10 @@ clearButton.addEventListener("click", function () {
 
     fromLocation.value = "";
     toLocation.value = "";
-
-    currentLocationCoordinates = null;
-
-    searchMessage.textContent = "";
+   currentLocationCoordinates = null;
+  searchMessage.textContent = "";
     searchMessage.style.color = "";
-
-    resultsContainer.innerHTML = `
+ resultsContainer.innerHTML = `
         <div class="empty-state">
             <div class="empty-icon">🚌</div>
             <h3>Find a Bus for Your Journey</h3>
