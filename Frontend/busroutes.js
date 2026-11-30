@@ -1,202 +1,145 @@
 
-const busRoutes = [
-    {
-        name: "Demo Bus A",
-        route: "Mirpur - Motijheel",
-        stops: [
-            "Mirpur 10",
-            "Kazipara",
-            "Agargaon",
-            "Farmgate",
-            "Shahbagh",
-            "Motijheel"
-        ]
-    },
-    {
-        name: "Demo Bus B",
-        route: "Uttara - Shahbagh",
-        stops: [
-            "Uttara",
-            "Airport",
-            "Banani",
-            "Mohakhali",
-            "Farmgate",
-            "Shahbagh"
-        ]
-    },
-    {
-        name: "Demo Bus C",
-        route: "Mohammadpur - Motijheel",
-        stops: [
-            "Mohammadpur",
-            "Dhanmondi",
-            "Science Lab",
-            "Shahbagh",
-            "Gulistan",
-            "Motijheel"
-        ]
-    },
-    {
-        name: "Demo Bus D",
-        route: "Mirpur - Shahbagh",
-        stops: [
-            "Mirpur 10",
-            "Kazipara",
-            "Agargaon",
-            "Farmgate",
-            "Shahbagh"
-        ]
-    },
-    {
-        name: "Demo Bus E",
-        route: "Farmgate - Gulistan",
-        stops: [
-            "Farmgate",
-            "Karwan Bazar",
-            "Shahbagh",
-            "Gulistan"
-        ]
-    },
-    {
-        name: "Demo Bus F",
-        route: "Dhanmondi - Uttara",
-        stops: [
-            "Dhanmondi",
-            "Science Lab",
-            "Farmgate",
-            "Mohakhali",
-            "Banani",
-            "Airport",
-            "Uttara"
-        ]
-    }
-];
+const express = require("express");
+const router = express.Router();
 
-const routesContainer = document.getElementById("routesContainer");
-const routeSearch = document.getElementById("routeSearch");
-const clearSearch = document.getElementById("clearSearch");
-const routeCount = document.getElementById("routeCount");
-const noResults = document.getElementById("noResults");
+const pool = require("../config/db");
 
-function displayRoutes(routes) {
-    routesContainer.innerHTML = "";
+const {
+  buildGraph,
+  findShortestPath
+} = require("../services/routeFinder");
 
-    routeCount.textContent = routes.length;
+// GET /api/buses
+// Get all buses and their routes from PostgreSQL
+router.get("/buses", async (req, res) => {
+  try {
+    const query = `
+      SELECT
+        b.bus_id,
+        b.bus_name,
+        b.source_name,
+        r.id AS route_id,
+        r.route_name,
+        s.name_en AS stop_name,
+        rs.stop_order
+      FROM buses b
+      LEFT JOIN routes r
+        ON b.bus_id = r.bus_id
+      LEFT JOIN route_stops rs
+        ON r.id = rs.route_id
+      LEFT JOIN stops s
+        ON rs.stop_id = s.id
+      ORDER BY b.bus_id, r.id, rs.stop_order;
+    `;
 
-    if (routes.length === 0) {
-        noResults.classList.add("show");
-        return;
+    const result = await pool.query(query);
+
+    const busesMap = new Map();
+
+    for (const row of result.rows) {
+      if (!busesMap.has(row.bus_id)) {
+        busesMap.set(row.bus_id, {
+          bus_id: row.bus_id,
+          bus_name: row.bus_name,
+          source_name: row.source_name,
+          routes: []
+        });
+      }
+
+      const bus = busesMap.get(row.bus_id);
+
+      if (row.route_id) {
+        let route = bus.routes.find(
+          item => item.route_id === row.route_id
+        );
+
+        if (!route) {
+          route = {
+            route_id: row.route_id,
+            route_name: row.route_name,
+            stop_names: []
+          };
+
+          bus.routes.push(route);
+        }
+
+        if (row.stop_name) {
+          route.stop_names.push(row.stop_name);
+        }
+      }
     }
 
-    noResults.classList.remove("show");
+    const buses = Array.from(busesMap.values());
 
-    routes.forEach(function (bus) {
-        const firstStop = bus.stops[0];
-        const lastStop = bus.stops[bus.stops.length - 1];
-
-        const stopsHTML = bus.stops.map(function (stop) {
-            return `<span class="stop-chip">${escapeHTML(stop)}</span>`;
-        }).join("");
-
-        const routeCard = document.createElement("div");
-        routeCard.className = "route-card";
-
-        routeCard.innerHTML = `
-            <div class="route-card-header">
-                <div>
-                    <h3 class="bus-name">${escapeHTML(bus.name)}</h3>
-                    <p class="route-name">${escapeHTML(bus.route)}</p>
-                </div>
-                <span class="demo-tag">DEMO</span>
-            </div>
-
-            <div class="route-line">
-                <span class="route-point start">${escapeHTML(firstStop)}</span>
-                <span class="route-dash"></span>
-                <span class="route-point end">${escapeHTML(lastStop)}</span>
-            </div>
-
-            <div class="stops-heading">
-                <span>Route Stops</span>
-                <span class="stops-count">${bus.stops.length} stops</span>
-            </div>
-
-            <div class="stops-list">
-                ${stopsHTML}
-            </div>
-
-            <div class="route-card-footer">
-                <p>Demo route for testing</p>
-                <a
-                    class="map-button"
-                    href="${getMapLink(bus.stops)}"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                >
-                    View Map ↗
-                </a>
-            </div>
-        `;
-
-        routesContainer.appendChild(routeCard);
-    });
-}
-
-function searchRoutes() {
-    const searchText = routeSearch.value.trim().toLowerCase();
-
-    const filteredRoutes = busRoutes.filter(function (bus) {
-        const busName = bus.name.toLowerCase();
-        const routeName = bus.route.toLowerCase();
-
-        const stopsText = bus.stops.join(" ").toLowerCase();
-
-        return busName.includes(searchText) ||
-               routeName.includes(searchText) ||
-               stopsText.includes(searchText);
+    res.json({
+      success: true,
+      total: buses.length,
+      buses
     });
 
-    displayRoutes(filteredRoutes);
-}
+  } catch (error) {
+    console.error("Get buses error:", error);
 
-function getMapLink(stops) {
-    const origin = encodeURIComponent(stops[0] + ", Dhaka, Bangladesh");
-    const destination = encodeURIComponent(
-        stops[stops.length - 1] + ", Dhaka, Bangladesh"
+    res.status(500).json({
+      success: false,
+      message: "Failed to retrieve buses from database."
+    });
+  }
+});
+
+
+// GET /api/search?start=...&end=...
+router.get("/search", async (req, res) => {
+  try {
+    const { start, end } = req.query;
+
+    if (!start || !end) {
+      return res.status(400).json({
+        success: false,
+        error: "Please provide both start and end stops."
+      });
+    }
+
+    const graph = await buildGraph();
+
+    const result = findShortestPath(
+      graph,
+      start,
+      end
     );
 
-    return `https://www.google.com/maps/dir/?api=1&origin=${origin}&destination=${destination}&travelmode=transit`;
-}
+    res.json(result);
 
-function escapeHTML(value) {
-    return String(value).replace(/[&<>"']/g, function (character) {
-        const characters = {
-            "&": "&amp;",
-            "<": "&lt;",
-            ">": "&gt;",
-            '"': "&quot;",
-            "'": "&#39;"
-        };
+  } catch (error) {
+    console.error("Route search error:", error);
 
-        return characters[character];
+    res.status(500).json({
+      success: false,
+      error: "Internal Server Error"
     });
-}
-
-routeSearch.addEventListener("input", searchRoutes);
-
-clearSearch.addEventListener("click", function () {
-    routeSearch.value = "";
-    searchRoutes();
+  }
 });
 
-const menuToggle = document.getElementById("menuToggle");
-const navLinks = document.getElementById("navLinks");
 
-menuToggle.addEventListener("click", function () {
-    navLinks.classList.toggle("show");
+// GET /api/stops
+router.get("/stops", async (req, res) => {
+  try {
+    const graph = await buildGraph();
+
+    res.json({
+      success: true,
+      total: Object.keys(graph).length,
+      stops: Object.keys(graph).sort()
+    });
+
+  } catch (error) {
+    console.error("Get stops error:", error);
+
+    res.status(500).json({
+      success: false,
+      error: "Failed to retrieve stops."
+    });
+  }
 });
 
-document.getElementById("currentYear").textContent =
-    new Date().getFullYear();
-
-displayRoutes(busRoutes);
+module.exports = router;
